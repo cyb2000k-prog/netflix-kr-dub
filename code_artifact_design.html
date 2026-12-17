@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>넷플릭스 한국어 더빙 추천작 뷰어</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              bg: '#F8F9FA',
+              surface: '#FFFFFF',
+              border: '#E5E7EB',
+              text: '#18181B',
+              muted: '#6B7280',
+              red: '#E50914',
+              redHover: '#C80812',
+              redTint: '#FEF2F2'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F8F9FA;
+      color: #18181B;
+      font-family: "Noto Sans KR", Inter, system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F3F4F6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D1D5DB;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9CA3AF;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .animate-modal {
+      animation: modalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-brand-bg text-brand-text selection:bg-brand-red selection:text-white">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-brand-border shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Brand & Title -->
+        <div class="flex flex-col gap-1">
+          <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-2.5 h-7 bg-brand-red rounded-sm shadow-sm"></span>
+              <h1 class="text-xl sm:text-2xl font-black tracking-tight text-brand-text">
+                넷플릭스 한국어 더빙 추천작 뷰어
+              </h1>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-100 text-zinc-600 border border-zinc-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              55편 수록 · 라이트 에디션
+            </span>
+          </div>
+          <p class="text-xs text-brand-muted leading-relaxed">
+            지역·계정·시즌/에피소드별로 더빙 지원 여부가 달라질 수 있습니다. 시청 기록과 메모는 브라우저에 자동 저장됩니다.
+          </p>
+        </div>
+
+        <!-- Header Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <a
+            href="https://www.netflix.com/browse/audio"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-red hover:bg-brand-redHover text-white text-xs sm:text-sm font-semibold transition shadow-sm active:scale-95"
+          >
+            <span>공식 음성 필터</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <button
+            id="openAddModalBtn"
+            type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-50 text-brand-text border border-zinc-300 text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span>내가 직접 추가</span>
+          </button>
+          <button
+            id="exportJsonBtn"
+            type="button"
+            title="시청 상태·메모·직접 추가한 작품을 JSON 파일로 백업"
+            class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-50 hover:bg-zinc-100 text-zinc-700 border border-zinc-200 text-xs font-semibold transition active:scale-95"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span>JSON 내보내기</span>
+          </button>
+          <button
+            id="importJsonBtn"
+            type="button"
+            title="백업해 둔 JSON 파일에서 기록 복원"
+            class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-50 hover:bg-zinc-100 text-zinc-700 border border-zinc-200 text-xs font-semibold transition active:scale-95"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+            </svg>
+            <span>불러오기</span>
+          </button>
+          <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
+
+      <!-- Summary Stats -->
+      <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-brand-border">
+          <span class="text-xs text-brand-muted font-medium">전체 작품</span>
+          <span id="statTotal" class="text-base sm:text-lg font-extrabold text-brand-text">0</span>
+        </div>
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200/80">
+          <span class="text-xs text-emerald-700 font-semibold">시청 완료</span>
+          <span id="statWatched" class="text-base sm:text-lg font-extrabold text-emerald-700">0</span>
+        </div>
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-amber-50/80 border border-amber-200/80">
+          <span class="text-xs text-amber-700 font-semibold">보는 중</span>
+          <span id="statWatching" class="text-base sm:text-lg font-extrabold text-amber-700">0</span>
+        </div>
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-brand-border">
+          <span class="text-xs text-zinc-600 font-medium">시청 전</span>
+          <span id="statUnwatched" class="text-base sm:text-lg font-extrabold text-zinc-700">0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Search & Filter Controls -->
+    <section class="space-y-4 mb-6" aria-label="검색 및 필터">
+      <div class="flex flex-col lg:flex-row gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1">
+          <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" />
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="한글·영문 제목, 장르, 더빙 노트, 메모 통합 검색..."
+            class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-white border border-brand-border shadow-sm text-sm text-brand-text placeholder-zinc-400 focus:outline-none focus:border-brand-red focus:ring-2 focus:ring-red-100 transition"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            aria-label="검색어 지우기"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 p-1"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap sm:flex-nowrap gap-2.5">
+          <!-- Status Filter -->
+          <select
+            id="statusFilter"
+            aria-label="시청 상태 필터"
+            class="flex-1 sm:w-40 px-3.5 py-2.5 rounded-xl bg-white border border-brand-border shadow-sm text-sm text-brand-text focus:outline-none focus:border-brand-red focus:ring-2 focus:ring-red-100 cursor-pointer"
+          >
+            <option value="전체">전체 상태</option>
+            <option value="unwatched">시청 전</option>
+            <option value="watching">보는 중</option>
+            <option value="watched">시청 완료</option>
+          </select>
+
+          <!-- Sort Select -->
+          <select
+            id="sortSelect"
+            aria-label="정렬 기준"
+            class="flex-1 sm:w-44 px-3.5 py-2.5 rounded-xl bg-white border border-brand-border shadow-sm text-sm text-brand-text focus:outline-none focus:border-brand-red focus:ring-2 focus:ring-red-100 cursor-pointer"
+          >
+            <option value="default">추천순</option>
+            <option value="newest">최신 공개순</option>
+            <option value="title">제목 가나다순</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Category Tabs -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="categoryTabs" role="tablist"></div>
+
+      <!-- Genre Chips -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="genreChips" aria-label="장르 필터"></div>
+    </section>
+
+    <!-- Result Summary -->
+    <div class="flex items-center justify-between mb-4">
+      <p id="resultCountText" class="text-xs sm:text-sm text-brand-muted">
+        총 <span class="text-brand-text font-semibold">0</span>편 표시 중
+      </p>
+      <button
+        id="resetFiltersBtn"
+        type="button"
+        class="hidden text-xs text-brand-muted hover:text-brand-red underline underline-offset-4 transition"
+      >
+        필터 초기화
+      </button>
+    </div>
+
+    <!-- Card Grid -->
+    <section
+      id="cardGrid"
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5"
+      aria-live="polite"
+    ></section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden py-20 text-center">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white border border-brand-border shadow-sm mb-4 text-zinc-400">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" />
+        </svg>
+      </div>
+      <h2 class="text-base font-bold text-brand-text mb-1">조건에 맞는 작품이 없습니다</h2>
+      <p class="text-sm text-brand-muted mb-5">검색어나 필터 조건을 변경하거나 직접 작품을 추가해 보세요.</p>
+      <button
+        id="emptyResetBtn"
+        type="button"
+        class="px-4 py-2 rounded-xl bg-white hover:bg-zinc-50 text-sm font-semibold text-brand-text border border-zinc-300 shadow-sm transition"
+      >
+        모든 필터 초기화
+      </button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-12 border-t border-brand-border bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <p class="text-xs text-brand-muted leading-relaxed max-w-3xl">
+        ※ 국가·라이선스·시즌 변경에 따라 실제 한국어 음성 지원 여부가 달라질 수 있습니다. 정확한 최신 상태는 넷플릭스 앱 또는 공식 음성 필터에서 확인하세요.
+      </p>
+      <button
+        id="openResetConfirmBtn"
+        type="button"
+        class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-50 hover:bg-red-50 text-zinc-500 hover:text-red-600 border border-zinc-200 hover:border-red-200 text-xs font-medium transition"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+        </svg>
+        <span>초기화 (내 기록 삭제)</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/45 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="animate-modal w-full max-w-xl bg-white border border-brand-border rounded-2xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+      <!-- SVG Poster Banner -->
+      <div id="detailBanner" class="relative w-full aspect-[16/9] max-h-[240px] bg-zinc-100 border-b border-brand-border overflow-hidden">
+        <div id="detailPosterWrap" class="w-full h-full"></div>
+        <button
+          id="closeDetailModalBtn"
+          type="button"
+          aria-label="상세 창 닫기"
+          class="absolute top-3.5 right-3.5 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-zinc-700 border border-zinc-200/90 shadow-md flex items-center justify-center transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <!-- Title & Meta -->
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span id="detailCategory" class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-zinc-100 text-zinc-800 border border-zinc-200"></span>
+            <span id="detailYear" class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-zinc-50 text-zinc-700 border border-zinc-200"></span>
+            <span id="detailGenreBadge" class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-brand-redTint text-brand-red border border-red-200"></span>
+            <span id="detailCustomBadge" class="hidden px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-100 text-indigo-700 border border-indigo-200">직접 추가</span>
+          </div>
+          <h2 id="detailTitle" class="text-2xl font-black text-brand-text leading-tight"></h2>
+          <p id="detailEnTitle" class="text-sm text-zinc-500 font-medium mt-0.5"></p>
+        </div>
+
+        <!-- Dubbing Note -->
+        <div class="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200/80">
+          <span class="shrink-0 mt-1.5 w-2 h-2 rounded-full bg-emerald-500"></span>
+          <div class="text-xs sm:text-sm">
+            <span class="font-semibold text-emerald-800">더빙 정보:</span>
+            <span id="detailDubNote" class="text-emerald-900 ml-1"></span>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div>
+          <h3 class="text-xs font-bold text-brand-muted uppercase tracking-wider mb-1.5">작품 소개</h3>
+          <p id="detailDesc" class="text-sm text-zinc-700 leading-relaxed"></p>
+        </div>
+
+        <!-- Watch Status -->
+        <div>
+          <h3 class="text-xs font-bold text-brand-muted uppercase tracking-wider mb-2">내 시청 상태</h3>
+          <div class="grid grid-cols-3 gap-2" id="detailStatusGroup">
+            <button type="button" data-status="unwatched" class="status-opt px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition">시청 전</button>
+            <button type="button" data-status="watching" class="status-opt px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition">보는 중</button>
+            <button type="button" data-status="watched" class="status-opt px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition">시청 완료</button>
+          </div>
+        </div>
+
+        <!-- Personal Memo -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="detailMemo" class="text-xs font-bold text-brand-muted uppercase tracking-wider">개인 메모</label>
+            <span id="memoSavedHint" class="text-[11px] font-semibold text-emerald-600 opacity-0 transition-opacity">자동 저장됨</span>
+          </div>
+          <textarea
+            id="detailMemo"
+            rows="3"
+            placeholder="감상평, 추천 에피소드, 성우 메모 등을 자유롭게 남겨보세요."
+            class="w-full p-3 rounded-xl bg-zinc-50 border border-brand-border text-sm text-brand-text placeholder-zinc-400 focus:outline-none focus:bg-white focus:border-brand-red focus:ring-2 focus:ring-red-100 resize-none transition"
+          ></textarea>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-brand-border">
+          <a
+            id="detailNetflixLink"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-red hover:bg-brand-redHover text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95"
+          >
+            <span>넷플릭스에서 검색하기</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <button
+            id="detailDeleteBtn"
+            type="button"
+            class="hidden inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs sm:text-sm font-semibold transition"
+          >
+            <span>작품 삭제</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom Title Modal -->
+  <div id="addModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/45 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="animate-modal w-full max-w-lg bg-white border border-brand-border rounded-2xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-brand-border">
+        <h2 id="addModalTitle" class="text-lg font-bold text-brand-text">내가 직접 작품 추가</h2>
+        <button id="closeAddModalBtn" type="button" aria-label="추가 창 닫기" class="text-zinc-400 hover:text-zinc-700 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="addForm" class="p-6 space-y-4 overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="newTitle" class="block text-xs font-semibold text-zinc-700 mb-1">한글 제목 *</label>
+            <input id="newTitle" type="text" required placeholder="예: 나이트 에이전트" class="w-full px-3 py-2 rounded-xl bg-zinc-50 border border-brand-border text-sm text-brand-text focus:outline-none focus:bg-white focus:border-brand-red focus:ring-2 focus:ring-red-100" />
+          </div>
+          <div>
+            <label for="newEnTitle" class="block text-xs font-semibold text-zinc-700 mb-1">영문 제목</label>
+            <input id="newEnTitle" type="text" placeholder="예: The Night Agent" class="w-full px-3 py-2 rounded-xl bg-zinc-50 border border-brand-border text-sm text-brand-text focus:outline-none focus:bg-white focus:border-brand-red focus:ring-2 focus:ring-red-100" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label for="newCategory" class="block text-xs font-semibold text-zinc-700 mb-1">카테고리 *</label>
+            <select id="newCategory" required class="w-full px-3 py-2 rounded-xl bg-zinc-50 border border-brand-border text-sm text-brand-text focus:outline-none focus:bg-white focus:border-brand-red focus:ring-2 focus:ring-red-100">
+              <option value="해외 시리즈">해외 시리즈</option>
+              <option value="영화">영화</option>
+              <option value="애니메이션">애니메이션</option>
+            </select>
+          </div>
+          <div>
+            <label for="newGenre" class="block text-xs font-semibold text-zinc-700 mb-1">장르 *</label>
+            <select id="newGenre" required class="w-full px-3 py-2 rounded-xl bg-zinc-50 border border-brand-border text-sm text-brand-text focus:outline-none focus:bg-white focus:border-brand-red focus:ring-2 focus:ring-red-100">
+              <option value="SF/판타지">SF/판타지</option>
+              <option value="액션/스릴러">액션/스릴러</option>
+              <option value="범죄/미스터리">범죄/미스터리</option>
+              <option value="드라마/로맨스">드라마/로맨스</option>
+              <option value="코미디/가족">코미디/가족</option>
+              <option value="어드벤처/모험">어드벤처/모험</option>
+            </select>
+          </div>
+          <div>
+            <label for="newYear" class="block text-xs font-semibold text-zinc-700 mb-1">공개 연도</label>
+            <input id="newYear" type="number" min="1900" max="2035" placeholder="2026" class="w-full px-3 py-2 rounded-xl bg-zinc-50 border border-brand-border text-sm text-brand-text focus:outline-none focus:bg-white focus:border-brand-red focus:ring-2 focus:ring-red-100" />
+          </div>
+        </div>
+
+        <div>
+          <label for="newDubNote" class="block text-xs font-semibold text-zinc-700 mb-1">더빙 노트</label>
+          <input id="newDubNote" type="text" value="한국어 음성 지원 (시즌·지역별 상이 가능)" class="w-full px-3 py-2 rounded-xl bg-zinc-50 border border-brand-border text-sm text-brand-text focus:outline-none focus:bg-white focus:border-brand-red focus:ring-2 focus:ring-red-100" />
+        </div>
+
+        <div>
+          <label for="newDesc" class="block text-xs font-semibold text-zinc-700 mb-1">간단 설명</label>
+          <textarea id="newDesc" rows="3" placeholder="작품에 대한 간단한 설명을 적어주세요." class="w-full px-3 py-2 rounded-xl bg-zinc-50 border border-brand-border text-sm text-brand-text focus:outline-none focus:bg-white focus:border-brand-red focus:ring-2 focus:ring-red-100 resize-none"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button id="cancelAddBtn" type="button" class="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-sm font-medium text-zinc-700 transition">취소</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-brand-red hover:bg-brand-redHover text-sm font-semibold text-white transition shadow-sm">목록에 추가</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetConfirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/45 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="resetConfirmTitle">
+    <div class="animate-modal w-full max-w-sm bg-white border border-brand-border rounded-2xl p-6 shadow-2xl space-y-4">
+      <div class="space-y-1.5">
+        <h2 id="resetConfirmTitle" class="text-lg font-bold text-brand-text">내 기록을 초기화할까요?</h2>
+        <p class="text-sm text-brand-muted leading-relaxed">
+          저장된 시청 상태, 개인 메모, 직접 추가한 작품이 모두 삭제되고 기본 55편 상태로 돌아갑니다.
+        </p>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 pt-1">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-sm font-medium text-zinc-700 transition">취소</button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-red hover:bg-brand-redHover text-sm font-semibold text-white transition">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 translate-y-3 transition-all duration-200 px-4 py-2.5 rounded-xl bg-zinc-900 text-xs sm:text-sm font-medium text-white shadow-xl"></div>
+
+  <script>
+    // Safe localStorage Keys (Compatible with existing version)
+    const STORAGE_KEYS = {
+      STATUS: 'nf_kr_dub_status_v1',
+      MEMO: 'nf_kr_dub_memo_v1',
+      CUSTOM: 'nf_kr_dub_custom_v1'
+    };
+
+    // Safe localStorage Helpers (Sandbox-proof)
+    function safeLoadJSON(key, fallback) {
+      try {
+        if (typeof window === 'undefined' || !window.localStorage) return fallback;
+        const raw = window.localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(fallback)) {
+          return Array.isArray(parsed) ? parsed : fallback;
+        }
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : fallback;
+      } catch (err) {
+        return fallback;
+      }
+    }
+
+    function safeSaveJSON(key, value) {
+      try {
+        if (typeof window === 'undefined' || !window.localStorage) return false;
+        window.localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    // Complete 55-Item Hardcoded Dataset
+    const DEFAULT_ITEMS = [
+      // 해외 시리즈 21편
+      {
+        id: 'series-1',
+        title: '기묘한 이야기',
+        enTitle: 'Stranger Things',
+        category: '해외 시리즈',
+        genre: 'SF/판타지',
+        year: 2016,
+        desc: '인디애나주 호킨스에서 실종된 소년을 찾던 친구들이 초능력을 가진 소녀와 뒤집힌 세계의 비밀을 마주한다.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'series-2',
+        title: '위쳐',
+        enTitle: 'The Witcher',
+        category: '해외 시리즈',
+        genre: 'SF/판타지',
+        year: 2019,
+        desc: '괴물 사냥꾼 게롤트, 마법사 예니퍼, 공주 시리가 운명의 소용돌이 속에서 교차하는 다크 판타지 서사극.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'series-3',
+        title: '웬즈데이',
+        enTitle: 'Wednesday',
+        category: '해외 시리즈',
+        genre: '범죄/미스터리',
+        year: 2022,
+        desc: '네버모어 아카데미에 입학한 웬즈데이 아담스가 기이한 연쇄 살인 사건과 가문의 비밀을 파헤치는 미스터리 시리즈.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'series-4',
+        title: '원피스 (실사)',
+        enTitle: 'ONE PIECE',
+        category: '해외 시리즈',
+        genre: '어드벤처/모험',
+        year: 2023,
+        desc: '해적왕을 꿈꾸는 몽키 D. 루피와 밀짚모자 일당이 전설의 보물 원피스를 찾아 떠나는 실사 모험극.',
+        dubNote: '한국어 음성 지원 (성우진 호평, 시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'series-5',
+        title: '아바타: 아앙의 전설 (실사)',
+        enTitle: 'Avatar: The Last Airbender',
+        category: '해외 시리즈',
+        genre: '어드벤처/모험',
+        year: 2024,
+        desc: '물·흙·불·공기 네 원소를 다루는 마지막 아바타 아앙이 불의 제국의 침략을 막기 위해 동료들과 모험을 떠난다.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'series-6',
+        title: '산타 클라리타 다이어트',
+        enTitle: 'Santa Clarita Diet',
+        category: '해외 시리즈',
+        genre: '코미디/가족',
+        year: 2017,
+        desc: '평범한 부동산업자 아내가 갑작스러운 변화를 겪으며 언데드가 되자 남편과 가족이 이를 수습하려 벌이는 블랙 코미디.',
+        dubNote: '한국어 음성 지원 여부 확인 권장 (시즌·지역별 상이)'
+      },
+      {
+        id: 'series-7',
+        title: '뤼팽',
+        enTitle: 'Lupin',
+        category: '해외 시리즈',
+        genre: '범죄/미스터리',
+        year: 2021,
+        desc: '괴도 아르센 뤼팽 소설에서 영감을 얻은 아산 디옵이 아버지의 누명을 벗기기 위해 파리를 무대로 펼치는 복수극.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'series-8',
+        title: '종이의 집',
+        enTitle: 'Money Heist',
+        category: '해외 시리즈',
+        genre: '범죄/미스터리',
+        year: 2017,
+        desc: '천재 범죄 설계자 교수의 지휘 아래 스페인 조폐국과 중앙은행을 노리는 대담한 인질극과 두뇌 싸움.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'series-9',
+        title: '엘리트들',
+        enTitle: 'Elite',
+        category: '해외 시리즈',
+        genre: '드라마/로맨스',
+        year: 2018,
+        desc: '스페인 최고 명문 사립학교에 전학 온 세 학생과 부유한 재벌가 학생들 사이에서 벌어지는 갈등과 살인 미스터리.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'series-10',
+        title: '셰도우 앤 본',
+        enTitle: 'Shadow and Bone',
+        category: '해외 시리즈',
+        genre: 'SF/판타지',
+        year: 2021,
+        desc: '어둠의 장막으로 분단된 세계에서 빛을 부르는 특별한 힘을 각성한 지도 제작자 알리나의 판타지 서사.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'series-11',
+        title: '스위트 투스',
+        enTitle: 'Sweet Tooth',
+        category: '해외 시리즈',
+        genre: '어드벤처/모험',
+        year: 2021,
+        desc: '대재앙 이후 반은 인간, 반은 동물로 태어난 사슴 소년 거스가 고독한 방랑자와 함께 안전한 안식처를 찾아 나선다.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'series-12',
+        title: '로스트 인 스페이스',
+        enTitle: 'Lost in Space',
+        category: '해외 시리즈',
+        genre: 'SF/판타지',
+        year: 2018,
+        desc: '우주 식민지로 향하던 로빈슨 가족이 미지의 행성에 불시착해 낯선 위험을 헤쳐 나가며 생존과 탈출을 모색한다.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'series-13',
+        title: '엄브렐러 아카데미',
+        enTitle: 'The Umbrella Academy',
+        category: '해외 시리즈',
+        genre: 'SF/판타지',
+        year: 2019,
+        desc: '양아버지의 죽음을 계기로 다시 모인 초능력 남매들이 세계 멸망의 비밀을 풀고 막기 위해 고군분투한다.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'series-14',
+        title: '미싱 유',
+        enTitle: 'Missing You',
+        category: '해외 시리즈',
+        genre: '범죄/미스터리',
+        year: 2025,
+        desc: '11년 전 사라졌던 약혼자를 데이팅 앱에서 우연히 발견한 형사가 충격적인 진실과 마주하는 스릴러.',
+        dubNote: '한국어 음성 지원 (계정·지역별 상이 가능)'
+      },
+      {
+        id: 'series-15',
+        title: '브리저튼',
+        enTitle: 'Bridgerton',
+        category: '해외 시리즈',
+        genre: '드라마/로맨스',
+        year: 2020,
+        desc: '19세기 영국 리젠시 시대 사교계를 배경으로 브리저튼 가문 남매들의 사랑과 스캔들을 그린 로맨스 드라마.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'series-16',
+        title: '에밀리, 파리에 가다',
+        enTitle: 'Emily in Paris',
+        category: '해외 시리즈',
+        genre: '드라마/로맨스',
+        year: 2020,
+        desc: '시카고 출신 마케터 에밀리가 파리 지사로 발령받아 일과 우정, 사랑을 동시에 개척해 가는 로맨틱 코미디.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'series-17',
+        title: '코브라 카이',
+        enTitle: 'Cobra Kai',
+        category: '해외 시리즈',
+        genre: '액션/스릴러',
+        year: 2018,
+        desc: '영화 베스트 키드 이후 30여 년, 여전히 앙숙인 두 남자가 각자 도장을 열고 새로운 제자들과 라이벌전을 펼친다.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'series-18',
+        title: '바이킹스: 발할라',
+        enTitle: 'Vikings: Valhalla',
+        category: '해외 시리즈',
+        genre: '어드벤처/모험',
+        year: 2022,
+        desc: '바이킹 시대의 황혼기, 전설적인 탐험가 레이프 에릭손과 전사들이 영광과 생존을 걸고 유럽과 바다를 누빈다.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'series-19',
+        title: '샌드맨',
+        enTitle: 'The Sandman',
+        category: '해외 시리즈',
+        genre: 'SF/판타지',
+        year: 2022,
+        desc: '오랜 시간 인간에게 감금되었다 풀려난 꿈의 제왕 모르페우스가 무너진 자신의 왕국과 힘을 되찾아 가는 다크 판타지.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'series-20',
+        title: '얼터드 카본',
+        enTitle: 'Altered Carbon',
+        category: '해외 시리즈',
+        genre: 'SF/판타지',
+        year: 2018,
+        desc: '의식을 저장해 다른 육체로 옮길 수 있는 미래, 250년 만에 깨어난 전직 용병이 부호의 살해 사건을 수사한다.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'series-21',
+        title: '블랙 미러',
+        enTitle: 'Black Mirror',
+        category: '해외 시리즈',
+        genre: 'SF/판타지',
+        year: 2011,
+        desc: '첨단 기술의 발전이 인간의 욕망과 사회를 어떻게 뒤틀 수 있는지 날카롭게 비추는 SF 앤솔러지 시리즈.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+
+      // 영화 22편
+      {
+        id: 'movie-22',
+        title: '레드 노티스',
+        enTitle: 'Red Notice',
+        category: '영화',
+        genre: '액션/스릴러',
+        year: 2021,
+        desc: 'FBI 최고의 프로파일러와 전 세계가 찾는 두 명의 대담한 미술품 도둑이 손을 잡고 벌이는 유쾌한 글로벌 하이스트.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-23',
+        title: '익스트랙션',
+        enTitle: 'Extraction',
+        category: '영화',
+        genre: '액션/스릴러',
+        year: 2020,
+        desc: '용병 타일러 레이크가 방글라데시 다카에 납치된 마약왕의 아들을 구출하기 위해 적진 한가운데로 뛰어든다.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-24',
+        title: '익스트랙션 2',
+        enTitle: 'Extraction 2',
+        category: '영화',
+        genre: '액션/스릴러',
+        year: 2023,
+        desc: '죽음의 문턱에서 살아 돌아온 타일러 레이크가 잔혹한 갱스터의 가족을 구출하는 고강도 액션 속편.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-25',
+        title: '그레이 맨',
+        enTitle: 'The Gray Man',
+        category: '영화',
+        genre: '액션/스릴러',
+        year: 2022,
+        desc: 'CIA의 어두운 비밀을 우연히 알게 된 정예 요원이 전 세계 암살자들의 표적이 되어 숨 막히는 추격전을 펼친다.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-26',
+        title: '버드 박스',
+        enTitle: 'Bird Box',
+        category: '영화',
+        genre: '액션/스릴러',
+        year: 2018,
+        desc: '눈을 뜨고 보면 끔찍한 일이 벌어지는 세상에서 한 어머니가 두 아이와 함께 눈을 가린 채 안식처를 향해 나아간다.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-27',
+        title: '버드 박스: 바르셀로나',
+        enTitle: 'Bird Box Barcelona',
+        category: '영화',
+        genre: '액션/스릴러',
+        year: 2023,
+        desc: '정체불명의 존재가 인류를 위협하는 스페인 바르셀로나에서 아버지가 딸과 함께 또 다른 위협 속을 헤쳐 나간다.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-28',
+        title: '애덤 프로젝트',
+        enTitle: 'The Adam Project',
+        category: '영화',
+        genre: 'SF/판타지',
+        year: 2022,
+        desc: '2050년에서 불시착한 시간 여행 조종사 애덤이 12살의 자신, 그리고 아버지와 힘을 합쳐 미래를 구하려 한다.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-29',
+        title: '6 언더그라운드',
+        enTitle: '6 Underground',
+        category: '영화',
+        genre: '액션/스릴러',
+        year: 2019,
+        desc: '자신의 죽음을 위장해 유령이 된 억만장자가 각 분야의 정예 요원 6명을 모아 독재자를 무너뜨리는 작전을 펼친다.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-30',
+        title: '올드 가드',
+        enTitle: 'The Old Guard',
+        category: '영화',
+        genre: '액션/스릴러',
+        year: 2020,
+        desc: '수세기 동안 죽지 않고 세상을 지켜 온 불멸의 전사들이 새로운 능력자를 발견하고 자신들을 노리는 세력과 맞선다.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-31',
+        title: '아미 오브 더 데드',
+        enTitle: 'Army of the Dead',
+        category: '영화',
+        genre: '액션/스릴러',
+        year: 2021,
+        desc: '좀비로 뒤덮여 봉쇄된 라스베이거스 카지노 지하 금고에 잠입해 거액을 털어야 하는 용병팀의 사투.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-32',
+        title: '레벨 문',
+        enTitle: 'Rebel Moon — Part One',
+        category: '영화',
+        genre: 'SF/판타지',
+        year: 2023,
+        desc: '평화로운 변방 행성에 무자비한 제국의 군대가 들이닥치자 신비로운 과거를 지닌 코라가 저항할 전사들을 모은다.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-33',
+        title: '에놀라 홈즈',
+        enTitle: 'Enola Holmes',
+        category: '영화',
+        genre: '범죄/미스터리',
+        year: 2020,
+        desc: '셜록 홈즈의 여동생 에놀라가 실종된 어머니를 찾기 위해 런던으로 떠나면서 뜻밖의 거대한 음모에 휘말린다.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-34',
+        title: '에놀라 홈즈 2',
+        enTitle: 'Enola Holmes 2',
+        category: '영화',
+        genre: '범죄/미스터리',
+        year: 2022,
+        desc: '자신의 탐정 사무소를 연 에놀라가 실종된 소녀를 찾는 첫 의뢰를 맡으며 오빠 셜록과 공조 수사를 펼친다.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-35',
+        title: '댐젤',
+        enTitle: 'Damsel',
+        category: '영화',
+        genre: 'SF/판타지',
+        year: 2024,
+        desc: '왕자와 결혼한 공주가 사실은 용의 제물로 바쳐졌다는 배신을 깨닫고 자신의 기지와 용기로 살아남기 위해 싸운다.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-36',
+        title: '하트 오브 스톤',
+        enTitle: 'Heart of Stone',
+        category: '영화',
+        genre: '액션/스릴러',
+        year: 2023,
+        desc: '국제 평화 유지 비밀 조직의 요원 레이첼 스톤이 초강력 AI 자산인 하트를 지키기 위해 세계를 누빈다.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-37',
+        title: '리프트: 비행기를 털어라',
+        enTitle: 'Lift',
+        category: '영화',
+        genre: '액션/스릴러',
+        year: 2024,
+        desc: '상공 1만 2천 미터를 비행 중인 여객기 금고의 금괴 5억 달러를 훔쳐내기 위해 뭉친 국제 도둑팀의 공중 하이스트.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-38',
+        title: '어글리즈',
+        enTitle: 'Uglies',
+        category: '영화',
+        genre: 'SF/판타지',
+        year: 2024,
+        desc: '16세가 되면 의무적으로 성형 수술을 받는 미래 사회에서 한 소녀가 사라진 친구를 찾아 금기시된 진실에 다가간다.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-39',
+        title: '캐리온',
+        enTitle: 'Carry-On',
+        category: '영화',
+        genre: '액션/스릴러',
+        year: 2024,
+        desc: '크리스마스이브 공항 보안 검색 요원이 의문의 협박범에게 조종당하며 위험한 가방을 통과시키지 않기 위해 사투를 벌인다.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-40',
+        title: '머더 미스터리',
+        enTitle: 'Murder Mystery',
+        category: '영화',
+        genre: '범죄/미스터리',
+        year: 2019,
+        desc: '유럽 여행을 떠난 뉴욕 부부가 억만장자의 호화 요트 파티에 초대되었다가 살인 사건의 유력 용의자로 몰린다.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-41',
+        title: '유리 양파: 나이브스 아웃 미스터리',
+        enTitle: 'Glass Onion: A Knives Out Mystery',
+        category: '영화',
+        genre: '범죄/미스터리',
+        year: 2022,
+        desc: '그리스의 호화로운 개인 섬에서 열린 살인 미스터리 파티에 초대된 명탐정 브누아 블랑이 진짜 범인을 추리한다.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-42',
+        title: '돈 룩 업',
+        enTitle: "Don't Look Up",
+        category: '영화',
+        genre: '코미디/가족',
+        year: 2021,
+        desc: '지구와 충돌할 거대 혜성을 발견한 두 천문학자가 무관심한 세상 사람들에게 경고하기 위해 동분서주하는 블랙 코미디.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'movie-43',
+        title: '클라우스',
+        enTitle: 'Klaus',
+        category: '영화',
+        genre: '코미디/가족',
+        year: 2019,
+        desc: '극지방의 삭막한 마을로 좌천된 우체부 제스퍼가 은둔하던 장난감 장인 클라우스를 만나 따뜻한 기적을 만들어 낸다.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+
+      // 애니메이션 12편
+      {
+        id: 'anime-44',
+        title: '아케인',
+        enTitle: 'Arcane',
+        category: '애니메이션',
+        genre: 'SF/판타지',
+        year: 2021,
+        desc: '번영의 도시 필트오버와 지하 도시 자운의 갈등 속에서 두 자매 바이와 징크스가 서로 다른 운명의 길로 갈라선다.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'anime-45',
+        title: '사이버펑크: 엣지러너',
+        enTitle: 'Cyberpunk: Edgerunners',
+        category: '애니메이션',
+        genre: 'SF/판타지',
+        year: 2022,
+        desc: '기술과 신체 개조에 집착하는 나이트 시티에서 모든 것을 잃은 소년 데이비드가 무법자 엣지러너의 길에 들어선다.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'anime-46',
+        title: '귀멸의 칼날',
+        enTitle: 'Demon Slayer',
+        category: '애니메이션',
+        genre: '액션/스릴러',
+        year: 2019,
+        desc: '혈귀에게 가족을 잃고 여동생마저 혈귀로 변한 소년 탄지로가 여동생을 인간으로 되돌리기 위해 귀살대에 입대한다.',
+        dubNote: '주요 시즌 한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'anime-47',
+        title: '주술회전',
+        enTitle: 'JUJUTSU KAISEN',
+        category: '애니메이션',
+        genre: '액션/스릴러',
+        year: 2020,
+        desc: '저주의 왕 스쿠나의 손가락을 삼킨 소년 이타도리 유지가 주술고전에 입학해 인간을 위협하는 저주들과 싸운다.',
+        dubNote: '한국어 음성 지원 여부 확인 권장 (시즌·지역별 상이)'
+      },
+      {
+        id: 'anime-48',
+        title: '진격의 거인',
+        enTitle: 'Attack on Titan',
+        category: '애니메이션',
+        genre: '액션/스릴러',
+        year: 2013,
+        desc: '거대한 벽 안에서 살아가던 인류가 초대형 거인의 습격을 계기로 바깥 세계와 거인의 진실을 파헤치기 시작한다.',
+        dubNote: '한국어 음성 지원 여부 확인 권장 (시즌·지역별 상이)'
+      },
+      {
+        id: 'anime-49',
+        title: '스파이 패밀리',
+        enTitle: 'SPY x FAMILY',
+        category: '애니메이션',
+        genre: '코미디/가족',
+        year: 2022,
+        desc: '스파이 아버지, 암살자 어머니, 초능력자 딸이 서로의 정체를 숨긴 채 위장 가족으로 살아가는 사랑스러운 코미디.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'anime-50',
+        title: '던전밥',
+        enTitle: 'Delicious in Dungeon',
+        category: '애니메이션',
+        genre: '어드벤처/모험',
+        year: 2024,
+        desc: '용에게 삼켜진 여동생을 구하기 위해 던전을 재도전하는 라이오스 파티가 마물을 직접 요리해 먹으며 나아가는 판타지.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'anime-51',
+        title: '단다단',
+        enTitle: 'DAN DA DAN',
+        category: '애니메이션',
+        genre: '어드벤처/모험',
+        year: 2024,
+        desc: '유령을 믿는 소녀 모모와 외계인을 믿는 소년 오카룬이 기괴한 초자연 현상과 맞서며 펼치는 유쾌한 오컬트 액션.',
+        dubNote: '한국어 음성 지원 (에피소드·지역별 상이 가능)'
+      },
+      {
+        id: 'anime-52',
+        title: '기동전사 건담: 복수의 레퀴엠',
+        enTitle: 'Mobile Suit Gundam: Requiem for Vengeance',
+        category: '애니메이션',
+        genre: 'SF/판타지',
+        year: 2024,
+        desc: '1년 전쟁의 유럽 전선을 배경으로 지온 공국군 파일럿 솔라리의 시선에서 그려낸 밀리터리 건담 3D 애니메이션.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'anime-53',
+        title: '블루 아이 사무라이',
+        enTitle: 'Blue Eye Samurai',
+        category: '애니메이션',
+        genre: '액션/스릴러',
+        year: 2023,
+        desc: '에도 시대 일본에서 혼혈로 차별받으며 살아온 검객 미즈가 자신의 운명을 바꾼 네 명의 남자를 찾아 복수의 길을 떠난다.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      },
+      {
+        id: 'anime-54',
+        title: '캐슬바니아',
+        enTitle: 'Castlevania',
+        category: '애니메이션',
+        genre: '액션/스릴러',
+        year: 2017,
+        desc: '인류에게 분노한 드라큘라의 군대를 막기 위해 뱀파이어 헌터 트레버 벨몬트와 마법사들이 손을 잡는 다크 판타지.',
+        dubNote: '한국어 음성 지원 (시즌·지역별 상이 가능)'
+      },
+      {
+        id: 'anime-55',
+        title: '기예르모 델 토로의 피노키오',
+        enTitle: "Guillermo del Toro's Pinocchio",
+        category: '애니메이션',
+        genre: 'SF/판타지',
+        year: 2022,
+        desc: '아들을 잃은 목수 제페토가 만든 나무 인형 피노키오가 생명을 얻으며 전쟁의 시대 속에서 진정한 의미를 찾아간다.',
+        dubNote: '한국어 음성 지원 (지역·계정별 상이 가능)'
+      }
+    ];
+
+    const CATEGORIES = ['전체', '해외 시리즈', '영화', '애니메이션'];
+    const GENRES = ['전체', 'SF/판타지', '액션/스릴러', '범죄/미스터리', '드라마/로맨스', '코미디/가족', '어드벤처/모험'];
+
+    // Application State
+    const state = {
+      search: '',
+      category: '전체',
+      genre: '전체',
+      status: '전체',
+      sort: 'default',
+      activeItemId: null,
+      statuses: safeLoadJSON(STORAGE_KEYS.STATUS, {}),
+      memos: safeLoadJSON(STORAGE_KEYS.MEMO, {}),
+      customItems: safeLoadJSON(STORAGE_KEYS.CUSTOM, [])
+    };
+
+    // Utility Helpers
+    function escapeHTML(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getAllItems() {
+      return [...state.customItems, ...DEFAULT_ITEMS];
+    }
+
+    function getItemStatus(id) {
+      const val = state.statuses[id];
+      if (val === 'watched' || val === 'watching' || val === 'unwatched') return val;
+      return 'unwatched';
+    }
+
+    function getStatusMeta(status) {
+      if (status === 'watched') {
+        return {
+          label: '시청 완료',
+          cls: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+        };
+      }
+      if (status === 'watching') {
+        return {
+          label: '보는 중',
+          cls: 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
+        };
+      }
+      return {
+        label: '시청 전',
+        cls: 'bg-zinc-100 text-zinc-600 border-zinc-200 hover:bg-zinc-200'
+      };
+    }
+
+    function cycleStatus(current) {
+      if (current === 'unwatched') return 'watching';
+      if (current === 'watching') return 'watched';
+      return 'unwatched';
+    }
+
+    // 6 Pastel Genre Banner Gradients
+    function getGenreBannerGradient(genre) {
+      const map = {
+        'SF/판타지': 'from-violet-100 via-purple-50 to-sky-100',
+        '액션/스릴러': 'from-rose-100 via-red-50 to-orange-100',
+        '범죄/미스터리': 'from-slate-200 via-slate-100 to-indigo-100',
+        '드라마/로맨스': 'from-pink-100 via-rose-50 to-orange-100',
+        '코미디/가족': 'from-amber-100 via-yellow-50 to-emerald-100',
+        '어드벤처/모험': 'from-sky-100 via-cyan-50 to-emerald-100'
+      };
+      return map[genre] || 'from-zinc-100 via-zinc-50 to-white';
+    }
+
+    // Deterministic Hash & SVG Poster Generator
+    function hashString(str) {
+      let h = 2166136261;
+      const s = String(str || 'item');
+      for (let i = 0; i < s.length; i += 1) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function getCategoryShortCode(category) {
+      if (category === '해외 시리즈') return 'SERIES';
+      if (category === '영화') return 'MOVIE';
+      return 'ANIME';
+    }
+
+    function getPosterMonogram(title) {
+      const cleaned = String(title || '').replace(/[^가-힣a-zA-Z0-9]/g, '');
+      return cleaned.slice(0, 2) || 'NF';
+    }
+
+    function makeSvgPoster(item, options = {}) {
+      const variant = options.variant || 'card'; // 'card' | 'detail'
+      const safeId = String(item.id || 'item').replace(/[^a-zA-Z0-9_-]/g, '') + '-' + variant;
+      const seed = hashString(item.id || item.title);
+      const shiftX = (seed % 44) - 22; // -22..+21
+      const shiftY = ((seed >>> 5) % 24) - 12; // -12..+11
+      const rot = ((seed >>> 10) % 36) - 18; // -18..+17 deg
+      const flip = (seed & 1) === 1;
+
+      const palettes = {
+        'SF/판타지': {
+          c1: '#EEF2FF', c2: '#E0E7FF', c3: '#DDD6FE',
+          accent: '#6366F1', accent2: '#8B5CF6', ink: '#312E81', soft: '#C4B5FD'
+        },
+        '액션/스릴러': {
+          c1: '#FFF1F2', c2: '#FFE4E6', c3: '#FFEDD5',
+          accent: '#E50914', accent2: '#FB7185', ink: '#881337', soft: '#FDA4AF'
+        },
+        '범죄/미스터리': {
+          c1: '#F1F5F9', c2: '#E2E8F0', c3: '#E0E7FF',
+          accent: '#334155', accent2: '#D97706', ink: '#0F172A', soft: '#CBD5E1'
+        },
+        '드라마/로맨스': {
+          c1: '#FDF2F8', c2: '#FCE7F3', c3: '#FFF7ED',
+          accent: '#DB2777', accent2: '#F472B6', ink: '#831843', soft: '#FBCFE8'
+        },
+        '코미디/가족': {
+          c1: '#FEFCE8', c2: '#ECFDF5', c3: '#F0F9FF',
+          accent: '#0EA5E9', accent2: '#F59E0B', ink: '#0C4A6E', soft: '#BAE6FD'
+        },
+        '어드벤처/모험': {
+          c1: '#ECFDF5', c2: '#CCFBF1', c3: '#FEF9C3',
+          accent: '#0D9488', accent2: '#059669', ink: '#134E4A', soft: '#99F6E4'
+        }
+      };
+
+      const p = palettes[item.genre] || palettes['SF/판타지'];
+      const shortCat = getCategoryShortCode(item.category);
+      const monogram = escapeHTML(getPosterMonogram(item.title));
+      const rawTitle = String(item.title || '');
+      const displayTitle = escapeHTML(rawTitle.length > 15 ? rawTitle.slice(0, 14) + '…' : rawTitle);
+      const enShort = escapeHTML(String(item.enTitle || '').slice(0, 26));
+      const cx = 215 + shiftX;
+      const cy = 96 + shiftY;
+
+      let motif = '';
+      if (item.genre === 'SF/판타지') {
+        motif = `
+          <g transform="translate(${cx}, ${cy}) rotate(${rot})">
+            <ellipse cx="0" cy="0" rx="86" ry="26" fill="none" stroke="${p.accent}" stroke-opacity="0.32" stroke-width="1.6" stroke-dasharray="6 4"/>
+            <ellipse cx="0" cy="0" rx="64" ry="54" fill="none" stroke="${p.accent2}" stroke-opacity="0.18" stroke-width="1.2"/>
+            <circle cx="0" cy="0" r="34" fill="${p.soft}" fill-opacity="0.55"/>
+            <circle cx="0" cy="0" r="24" fill="${p.accent}" fill-opacity="0.16"/>
+            <circle cx="${flip ? -62 : 62}" cy="-14" r="5" fill="${p.accent2}" fill-opacity="0.8"/>
+            <circle cx="${flip ? 70 : -70}" cy="18" r="3.5" fill="${p.accent}" fill-opacity="0.65"/>
+          </g>
+          <path d="M${38 + (seed % 30)} ${42 + (seed % 14)} l2.5 6.5 6.5 2.5 -6.5 2.5 -2.5 6.5 -2.5 -6.5 -6.5 -2.5 6.5 -2.5 z" fill="${p.accent}" fill-opacity="0.45"/>
+          <circle cx="${290 - (seed % 40)}" cy="${36 + (seed % 20)}" r="2" fill="${p.ink}" fill-opacity="0.3"/>
+        `;
+      } else if (item.genre === '액션/스릴러') {
+        motif = `
+          <g opacity="0.24" transform="rotate(${flip ? -16 : -22} 160 100)">
+            <rect x="${-20 + shiftX}" y="12" width="420" height="18" fill="${p.accent}"/>
+            <rect x="${-20 - shiftX}" y="44" width="420" height="8" fill="${p.ink}"/>
+            <rect x="${-20 + shiftX}" y="118" width="420" height="14" fill="${p.accent2}"/>
+          </g>
+          <g transform="translate(${cx}, ${cy})">
+            <circle cx="0" cy="0" r="42" fill="none" stroke="${p.accent}" stroke-opacity="0.45" stroke-width="1.8"/>
+            <circle cx="0" cy="0" r="22" fill="none" stroke="${p.ink}" stroke-opacity="0.28" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="-56" y1="0" x2="56" y2="0" stroke="${p.accent}" stroke-opacity="0.4" stroke-width="1.4"/>
+            <line x1="0" y1="-56" x2="0" y2="56" stroke="${p.accent}" stroke-opacity="0.4" stroke-width="1.4"/>
+            <polygon points="${flip ? '-18,-26 4,-4 -6,-4 16,28 -10,4 2,4' : '-10,-28 12,-4 0,-4 18,26 -14,2 -2,2'}" fill="${p.accent}" fill-opacity="0.25"/>
+          </g>
+        `;
+      } else if (item.genre === '범죄/미스터리') {
+        motif = `
+          <g stroke="${p.accent}" stroke-opacity="0.12" stroke-width="1">
+            <line x1="0" y1="50" x2="320" y2="50"/>
+            <line x1="0" y1="100" x2="320" y2="100"/>
+            <line x1="0" y1="150" x2="320" y2="150"/>
+            <line x1="80" y1="0" x2="80" y2="200"/>
+            <line x1="160" y1="0" x2="160" y2="200"/>
+            <line x1="240" y1="0" x2="240" y2="200"/>
+          </g>
+          <polygon points="${120 + shiftX},0 ${290 + shiftX},200 ${190 + shiftX},200" fill="${p.accent2}" fill-opacity="0.12"/>
+          <g transform="translate(${cx}, ${cy})">
+            <circle cx="0" cy="0" r="46" fill="none" stroke="${p.accent}" stroke-opacity="0.22" stroke-width="1.5"/>
+            <circle cx="0" cy="0" r="32" fill="none" stroke="${p.accent}" stroke-opacity="0.32" stroke-width="1.5" stroke-dasharray="5 3"/>
+            <circle cx="0" cy="0" r="18" fill="${p.accent2}" fill-opacity="0.22"/>
+            <line x1="31" y1="31" x2="54" y2="54" stroke="${p.ink}" stroke-opacity="0.45" stroke-width="5" stroke-linecap="round"/>
+          </g>
+        `;
+      } else if (item.genre === '드라마/로맨스') {
+        motif = `
+          <circle cx="${cx - 28}" cy="${cy - 8}" r="48" fill="${p.accent2}" fill-opacity="0.22"/>
+          <circle cx="${cx + 34}" cy="${cy + 14}" r="38" fill="${p.accent}" fill-opacity="0.15"/>
+          <circle cx="${86 + shiftX}" cy="${140 + shiftY}" r="26" fill="#FFFFFF" fill-opacity="0.55"/>
+          <path d="M0 ${148 + shiftY} Q90 ${106 - shiftY} 180 ${146 + shiftY} T320 ${130 - shiftY} L320 200 L0 200 Z" fill="${p.soft}" fill-opacity="0.55"/>
+          <g transform="translate(${cx}, ${cy - 4}) rotate(${rot * 0.4})">
+            <path d="M0 16 C-28 -4 -28 -28 -12 -28 C-4 -28 0 -22 0 -16 C0 -22 4 -28 12 -28 C28 -28 28 -4 0 16 Z" fill="none" stroke="${p.accent}" stroke-opacity="0.38" stroke-width="2"/>
+          </g>
+        `;
+      } else if (item.genre === '코미디/가족') {
+        motif = `
+          <g transform="translate(${shiftX * 0.5}, ${shiftY * 0.5})">
+            <circle cx="72" cy="138" r="16" fill="${p.accent2}" fill-opacity="0.28"/>
+            <rect x="234" y="42" width="22" height="22" rx="6" transform="rotate(${rot} 245 53)" fill="${p.accent}" fill-opacity="0.28"/>
+            <polygon points="270,126 284,150 256,150" fill="${p.accent2}" fill-opacity="0.35"/>
+            <circle cx="${cx}" cy="${cy}" r="38" fill="#FFFFFF" fill-opacity="0.6" stroke="${p.accent}" stroke-opacity="0.25" stroke-width="2"/>
+            <path d="M${cx - 18} ${cy + 6} Q${cx} ${cy + 24} ${cx + 18} ${cy + 6}" fill="none" stroke="${p.accent2}" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="${cx - 12}" cy="${cy - 8}" r="3" fill="${p.ink}" fill-opacity="0.45"/>
+            <circle cx="${cx + 12}" cy="${cy - 8}" r="3" fill="${p.ink}" fill-opacity="0.45"/>
+          </g>
+        `;
+      } else {
+        // 어드벤처/모험
+        motif = `
+          <circle cx="${248 + shiftX * 0.4}" cy="${54 + shiftY * 0.5}" r="22" fill="#FDE68A" fill-opacity="0.8"/>
+          <path d="M0 165 L74 ${96 + shiftY} L142 152 L212 ${88 - shiftY} L288 158 L320 132 L320 200 L0 200 Z" fill="${p.soft}" fill-opacity="0.65"/>
+          <path d="M0 178 Q80 156 160 176 T320 168 L320 200 L0 200 Z" fill="${p.accent}" fill-opacity="0.18"/>
+          <path d="M24 148 Q110 80 190 120 T292 68" fill="none" stroke="${p.accent}" stroke-opacity="0.48" stroke-width="2" stroke-dasharray="5 5"/>
+          <g transform="translate(${242 + shiftX * 0.3}, ${62 + shiftY * 0.3}) rotate(${rot * 0.5})">
+            <polygon points="0,-16 4,0 0,16 -4,0" fill="${p.ink}" fill-opacity="0.35"/>
+            <polygon points="-16,0 0,-4 16,0 0,4" fill="${p.accent}" fill-opacity="0.45"/>
+          </g>
+        `;
+      }
+
+      const titleFontSize = variant === 'detail' ? 22 : 18;
+      return `
+        <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" class="w-full h-full block" role="img" aria-label="${escapeHTML(item.title)} 포스터 아트워크">
+          <defs>
+            <linearGradient id="grad-${safeId}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${p.c1}"/>
+              <stop offset="52%" stop-color="${p.c2}"/>
+              <stop offset="100%" stop-color="${p.c3}"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="200" fill="url(#grad-${safeId})"/>
+          ${motif}
+          <!-- Monogram Watermark -->
+          <text x="${flip ? 298 : 22}" y="142" text-anchor="${flip ? 'end' : 'start'}" font-family="Noto Sans KR, Inter, sans-serif" font-size="78" font-weight="900" fill="${p.ink}" fill-opacity="0.065">${monogram}</text>
+          <!-- Top-left Category & Year -->
+          <g transform="translate(14, 14)">
+            <rect width="60" height="19" rx="5" fill="#FFFFFF" fill-opacity="0.88" stroke="${p.accent}" stroke-opacity="0.28" stroke-width="0.8"/>
+            <text x="30" y="13" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" font-weight="800" letter-spacing="0.08em" fill="${p.ink}">${shortCat}</text>
+            <text x="68" y="13" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="${p.ink}" fill-opacity="0.68">${escapeHTML(item.year)}</text>
+          </g>
+          <!-- Typography Poster Title -->
+          <text x="16" y="156" font-family="Noto Sans KR, Inter, sans-serif" font-size="${titleFontSize}" font-weight="900" fill="${p.ink}">${displayTitle}</text>
+          <text x="16" y="174" font-family="Inter, Noto Sans KR, sans-serif" font-size="9.5" font-weight="600" letter-spacing="0.02em" fill="${p.ink}" fill-opacity="0.58">${enShort}</text>
+          <!-- Bottom-right KR DUB Stamp -->
+          <g transform="translate(248, 166)">
+            <rect width="58" height="20" rx="5" fill="${p.accent}" fill-opacity="0.92"/>
+            <text x="29" y="13.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="800" letter-spacing="0.06em" fill="#FFFFFF">KR DUB</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    function getCategoryBadgeClass(category) {
+      if (category === '해외 시리즈') return 'bg-red-50 text-red-700 border border-red-200';
+      if (category === '영화') return 'bg-amber-50 text-amber-700 border border-amber-200';
+      return 'bg-sky-50 text-sky-700 border border-sky-200';
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-3');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-3');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    // Rendering Functions
+    function renderStats() {
+      const all = getAllItems();
+      let watched = 0;
+      let watching = 0;
+      let unwatched = 0;
+      all.forEach((item) => {
+        const s = getItemStatus(item.id);
+        if (s === 'watched') watched += 1;
+        else if (s === 'watching') watching += 1;
+        else unwatched += 1;
+      });
+      document.getElementById('statTotal').textContent = all.length;
+      document.getElementById('statWatched').textContent = watched;
+      document.getElementById('statWatching').textContent = watching;
+      document.getElementById('statUnwatched').textContent = unwatched;
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById('categoryTabs');
+      container.innerHTML = '';
+      CATEGORIES.forEach((cat) => {
+        const active = state.category === cat;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(active));
+        btn.textContent = cat;
+        btn.className = active
+          ? 'shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-text text-white shadow-sm transition'
+          : 'shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-zinc-600 border border-brand-border hover:bg-zinc-50 hover:text-brand-text transition';
+        btn.addEventListener('click', () => {
+          state.category = cat;
+          renderCategoryTabs();
+          renderGrid();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderGenreChips() {
+      const container = document.getElementById('genreChips');
+      container.innerHTML = '';
+      GENRES.forEach((genre) => {
+        const active = state.genre === genre;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = genre;
+        btn.className = active
+          ? 'shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-redTint text-brand-red border border-red-200 shadow-sm transition'
+          : 'shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-white text-zinc-600 border border-brand-border hover:text-brand-text hover:border-zinc-300 transition';
+        btn.addEventListener('click', () => {
+          state.genre = genre;
+          renderGenreChips();
+          renderGrid();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function getFilteredItems() {
+      const q = state.search.trim().toLowerCase();
+      const filtered = getAllItems().filter((item) => {
+        if (state.category !== '전체' && item.category !== state.category) return false;
+        if (state.genre !== '전체' && item.genre !== state.genre) return false;
+        if (state.status !== '전체' && getItemStatus(item.id) !== state.status) return false;
+        if (q) {
+          const hay = [
+            item.title,
+            item.enTitle || '',
+            item.category || '',
+            item.genre || '',
+            String(item.year || ''),
+            item.desc || '',
+            item.dubNote || '',
+            state.memos[item.id] || ''
+          ]
+            .join(' ')
+            .toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (state.sort === 'newest') {
+        filtered.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));
+      } else if (state.sort === 'title') {
+        filtered.sort((a, b) => String(a.title).localeCompare(String(b.title), 'ko'));
+      }
+      return filtered;
+    }
+
+    function renderGrid() {
+      const items = getFilteredItems();
+      const grid = document.getElementById('cardGrid');
+      const empty = document.getElementById('emptyState');
+      const countText = document.getElementById('resultCountText');
+      const resetBtn = document.getElementById('resetFiltersBtn');
+
+      countText.innerHTML = `총 <span class="text-brand-text font-semibold">${items.length}</span>편 표시 중`;
+
+      const hasFilter =
+        state.search.trim() !== '' ||
+        state.category !== '전체' ||
+        state.genre !== '전체' ||
+        state.status !== '전체' ||
+        state.sort !== 'default';
+      resetBtn.classList.toggle('hidden', !hasFilter);
+
+      if (items.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = '';
+
+      items.forEach((item) => {
+        const status = getItemStatus(item.id);
+        const sMeta = getStatusMeta(status);
+        const hasMemo = Boolean((state.memos[item.id] || '').trim());
+
+        const card = document.createElement('article');
+        card.className =
+          'group flex flex-col bg-white border border-brand-border hover:border-zinc-300 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 cursor-pointer';
+
+        card.innerHTML = `
+          <div class="relative w-full aspect-[16/10] bg-zinc-100 border-b border-zinc-200/70 overflow-hidden">
+            ${makeSvgPoster(item, { variant: 'card' })}
+            ${item.isCustom ? '<span class="absolute top-3 right-3 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white/90 text-indigo-700 border border-indigo-200 shadow-sm">직접 추가</span>' : ''}
+          </div>
+
+          <div class="flex-1 flex flex-col p-4 gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="text-base font-black text-brand-text leading-snug group-hover:text-brand-red transition truncate" title="${escapeHTML(item.title)}">${escapeHTML(item.title)}</h3>
+                <p class="text-[11px] text-zinc-500 truncate mt-0.5" title="${escapeHTML(item.enTitle || '')}">${escapeHTML(item.enTitle || '—')}</p>
+              </div>
+              <span class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-medium bg-zinc-100 text-zinc-700 border border-zinc-200/80">${escapeHTML(item.genre)}</span>
+            </div>
+            <p class="text-xs text-zinc-600 leading-relaxed line-clamp-2 flex-1">${escapeHTML(item.desc || '작품 소개가 없습니다.')}</p>
+
+            <div class="flex items-center gap-1.5 text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/70 rounded-lg px-2.5 py-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+              <span class="truncate">${escapeHTML(item.dubNote || '한국어 음성 지원')}</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-100">
+              <button
+                type="button"
+                data-action="toggle-status"
+                class="px-3 py-1.5 rounded-full text-xs font-semibold border transition active:scale-95 ${sMeta.cls}"
+                title="클릭해 시청 상태 변경"
+              >
+                ${sMeta.label}
+              </button>
+              <div class="flex items-center gap-2 text-[11px] text-zinc-400">
+                ${hasMemo ? '<span class="inline-flex items-center gap-1 text-zinc-600 font-medium" title="메모 있음"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487 18.5 2.85a2.121 2.121 0 1 1 3 3l-1.637 1.637M16.862 4.487 7.5 13.85V17h3.15l9.362-9.363M16.862 4.487l3 3"/></svg>메모</span>' : ''}
+                <span class="group-hover:text-brand-text font-medium transition">상세 →</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('click', (e) => {
+          const toggleBtn = e.target.closest('[data-action="toggle-status"]');
+          if (toggleBtn) {
+            e.stopPropagation();
+            const next = cycleStatus(getItemStatus(item.id));
+            state.statuses[item.id] = next;
+            safeSaveJSON(STORAGE_KEYS.STATUS, state.statuses);
+            renderStats();
+            renderGrid();
+            showToast(`'${item.title}' → ${getStatusMeta(next).label}`);
+            return;
+          }
+          openDetailModal(item.id);
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    // Detail Modal
+    function openDetailModal(id) {
+      const item = getAllItems().find((x) => x.id === id);
+      if (!item) return;
+      state.activeItemId = id;
+
+      document.getElementById('detailPosterWrap').innerHTML = makeSvgPoster(item, { variant: 'detail' });
+      document.getElementById('detailCategory').textContent = item.category;
+      document.getElementById('detailYear').textContent = item.year || '연도 미상';
+      document.getElementById('detailGenreBadge').textContent = item.genre || '기타';
+      document.getElementById('detailCustomBadge').classList.toggle('hidden', !item.isCustom);
+      document.getElementById('detailTitle').textContent = item.title;
+      document.getElementById('detailEnTitle').textContent = item.enTitle || '';
+      document.getElementById('detailDubNote').textContent = item.dubNote || '한국어 음성 지원';
+      document.getElementById('detailDesc').textContent = item.desc || '작품 소개가 없습니다.';
+      document.getElementById('detailMemo').value = state.memos[id] || '';
+      document.getElementById('detailNetflixLink').href =
+        `https://www.netflix.com/search?q=${encodeURIComponent(item.title)}`;
+      document.getElementById('detailDeleteBtn').classList.toggle('hidden', !item.isCustom);
+
+      syncDetailStatusButtons(getItemStatus(id));
+      document.getElementById('detailModal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+      state.activeItemId = null;
+    }
+
+    function syncDetailStatusButtons(currentStatus) {
+      document.querySelectorAll('#detailStatusGroup .status-opt').forEach((btn) => {
+        const s = btn.getAttribute('data-status');
+        const active = s === currentStatus;
+        if (s === 'watched') {
+          btn.className = active
+            ? 'status-opt px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border bg-emerald-50 text-emerald-700 border-emerald-400 shadow-sm'
+            : 'status-opt px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border bg-zinc-50 text-zinc-500 border-zinc-200 hover:text-brand-text';
+        } else if (s === 'watching') {
+          btn.className = active
+            ? 'status-opt px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border bg-amber-50 text-amber-700 border-amber-400 shadow-sm'
+            : 'status-opt px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border bg-zinc-50 text-zinc-500 border-zinc-200 hover:text-brand-text';
+        } else {
+          btn.className = active
+            ? 'status-opt px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border bg-brand-text text-white border-brand-text shadow-sm'
+            : 'status-opt px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border bg-zinc-50 text-zinc-500 border-zinc-200 hover:text-brand-text';
+        }
+      });
+    }
+
+    function resetFilters() {
+      state.search = '';
+      state.category = '전체';
+      state.genre = '전체';
+      state.status = '전체';
+      state.sort = 'default';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('statusFilter').value = '전체';
+      document.getElementById('sortSelect').value = 'default';
+      renderCategoryTabs();
+      renderGenreChips();
+      renderGrid();
+    }
+
+    // Export / Import JSON Backup
+    function exportBackupJSON() {
+      const payload = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        statuses: state.statuses,
+        memos: state.memos,
+        customItems: state.customItems
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `netflix-kr-dub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('시청 기록과 메모를 JSON으로 내보냈습니다.');
+    }
+
+    function importBackupJSON(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target.result || '{}'));
+          if (parsed.statuses && typeof parsed.statuses === 'object') {
+            state.statuses = { ...state.statuses, ...parsed.statuses };
+            safeSaveJSON(STORAGE_KEYS.STATUS, state.statuses);
+          }
+          if (parsed.memos && typeof parsed.memos === 'object') {
+            state.memos = { ...state.memos, ...parsed.memos };
+            safeSaveJSON(STORAGE_KEYS.MEMO, state.memos);
+          }
+          if (Array.isArray(parsed.customItems)) {
+            const seen = new Set(state.customItems.map((x) => x.id));
+            const merged = [...state.customItems];
+            parsed.customItems.forEach((item) => {
+              if (item && item.id && !seen.has(item.id)) {
+                merged.push(item);
+                seen.add(item.id);
+              }
+            });
+            state.customItems = merged;
+            safeSaveJSON(STORAGE_KEYS.CUSTOM, state.customItems);
+          }
+          renderStats();
+          renderGrid();
+          showToast('JSON 백업 데이터를 성공적으로 불러왔습니다.');
+        } catch (err) {
+          showToast('유효한 JSON 백업 파일이 아닙니다.');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    // Event Binding
+    function bindEvents() {
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+      searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !state.search);
+        renderGrid();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        state.search = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderGrid();
+        searchInput.focus();
+      });
+
+      document.getElementById('statusFilter').addEventListener('change', (e) => {
+        state.status = e.target.value;
+        renderGrid();
+      });
+
+      document.getElementById('sortSelect').addEventListener('change', (e) => {
+        state.sort = e.target.value;
+        renderGrid();
+      });
+
+      document.getElementById('resetFiltersBtn').addEventListener('click', resetFilters);
+      document.getElementById('emptyResetBtn').addEventListener('click', resetFilters);
+
+      // Backup
+      document.getElementById('exportJsonBtn').addEventListener('click', exportBackupJSON);
+      const importInput = document.getElementById('importFileInput');
+      document.getElementById('importJsonBtn').addEventListener('click', () => {
+        importInput.value = '';
+        importInput.click();
+      });
+      importInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) importBackupJSON(file);
+      });
+
+      // Detail Modal
+      document.getElementById('closeDetailModalBtn').addEventListener('click', closeDetailModal);
+      document.getElementById('detailModal').addEventListener('click', (e) => {
+        if (e.target.id === 'detailModal') closeDetailModal();
+      });
+
+      document.querySelectorAll('#detailStatusGroup .status-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!state.activeItemId) return;
+          const next = btn.getAttribute('data-status');
+          state.statuses[state.activeItemId] = next;
+          safeSaveJSON(STORAGE_KEYS.STATUS, state.statuses);
+          syncDetailStatusButtons(next);
+          renderStats();
+          renderGrid();
+          showToast(`시청 상태 변경: ${getStatusMeta(next).label}`);
+        });
+      });
+
+      let memoHintTimer = null;
+      document.getElementById('detailMemo').addEventListener('input', (e) => {
+        if (!state.activeItemId) return;
+        state.memos[state.activeItemId] = e.target.value;
+        safeSaveJSON(STORAGE_KEYS.MEMO, state.memos);
+        const hint = document.getElementById('memoSavedHint');
+        hint.classList.remove('opacity-0');
+        clearTimeout(memoHintTimer);
+        memoHintTimer = setTimeout(() => hint.classList.add('opacity-0'), 1200);
+        renderGrid();
+      });
+
+      document.getElementById('detailDeleteBtn').addEventListener('click', () => {
+        if (!state.activeItemId) return;
+        const targetId = state.activeItemId;
+        state.customItems = state.customItems.filter((x) => x.id !== targetId);
+        delete state.statuses[targetId];
+        delete state.memos[targetId];
+        safeSaveJSON(STORAGE_KEYS.CUSTOM, state.customItems);
+        safeSaveJSON(STORAGE_KEYS.STATUS, state.statuses);
+        safeSaveJSON(STORAGE_KEYS.MEMO, state.memos);
+        closeDetailModal();
+        renderStats();
+        renderGrid();
+        showToast('직접 추가한 작품이 삭제되었습니다.');
+      });
+
+      // Add Modal
+      const addModal = document.getElementById('addModal');
+      const closeAddModal = () => {
+        addModal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+      };
+
+      document.getElementById('openAddModalBtn').addEventListener('click', () => {
+        document.getElementById('addForm').reset();
+        document.getElementById('newDubNote').value = '한국어 음성 지원 (시즌·지역별 상이 가능)';
+        addModal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+        document.getElementById('newTitle').focus();
+      });
+      document.getElementById('closeAddModalBtn').addEventListener('click', closeAddModal);
+      document.getElementById('cancelAddBtn').addEventListener('click', closeAddModal);
+      addModal.addEventListener('click', (e) => {
+        if (e.target.id === 'addModal') closeAddModal();
+      });
+
+      document.getElementById('addForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('newTitle').value.trim();
+        if (!title) return;
+        const newItem = {
+          id: 'custom-' + Date.now(),
+          isCustom: true,
+          title,
+          enTitle: document.getElementById('newEnTitle').value.trim(),
+          category: document.getElementById('newCategory').value,
+          genre: document.getElementById('newGenre').value,
+          year: Number(document.getElementById('newYear').value) || new Date().getFullYear(),
+          dubNote: document.getElementById('newDubNote').value.trim() || '한국어 음성 지원',
+          desc: document.getElementById('newDesc').value.trim() || '내가 직접 추가한 한국어 더빙 추천작입니다.'
+        };
+        state.customItems.unshift(newItem);
+        safeSaveJSON(STORAGE_KEYS.CUSTOM, state.customItems);
+        closeAddModal();
+        renderStats();
+        renderGrid();
+        showToast(`'${title}' 작품이 추가되었습니다.`);
+      });
+
+      // Reset Confirmation Modal
+      const resetModal = document.getElementById('resetConfirmModal');
+      const closeResetModal = () => {
+        resetModal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+      };
+
+      document.getElementById('openResetConfirmBtn').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', closeResetModal);
+      resetModal.addEventListener('click', (e) => {
+        if (e.target.id === 'resetConfirmModal') closeResetModal();
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        state.statuses = {};
+        state.memos = {};
+        state.customItems = [];
+        safeSaveJSON(STORAGE_KEYS.STATUS, {});
+        safeSaveJSON(STORAGE_KEYS.MEMO, {});
+        safeSaveJSON(STORAGE_KEYS.CUSTOM, []);
+        closeResetModal();
+        resetFilters();
+        renderStats();
+        showToast('모든 개인 기록이 초기화되었습니다.');
+      });
+
+      // ESC key support
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!document.getElementById('detailModal').classList.contains('hidden')) closeDetailModal();
+          if (!addModal.classList.contains('hidden')) closeAddModal();
+          if (!resetModal.classList.contains('hidden')) closeResetModal();
+        }
+      });
+    }
+
+    // Immediate Initialization (Script sits at end of body)
+    renderStats();
+    renderCategoryTabs();
+    renderGenreChips();
+    renderGrid();
+    bindEvents();
+  </script>
+</body>
+</html>
